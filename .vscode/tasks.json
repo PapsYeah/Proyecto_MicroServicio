@@ -1,0 +1,116 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Diagnosticar compilación Maven",
+			"type": "shell",
+			"command": "api/mvnw.cmd",
+			"args": [
+				"-f",
+				"api/pom.xml",
+				"-DskipTests",
+				"compile"
+			],
+			"isBackground": false,
+			"problemMatcher": [
+				"$gcc"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Diagnosticar pruebas Maven",
+			"type": "shell",
+			"command": "api/mvnw.cmd",
+			"args": [
+				"-f",
+				"api/pom.xml",
+				"test"
+			],
+			"isBackground": false,
+			"problemMatcher": [
+				"$gcc"
+			],
+			"group": "test"
+		},
+		{
+			"label": "Iniciar API Spring Boot",
+			"type": "shell",
+			"command": "api/mvnw.cmd",
+			"args": [
+				"-f",
+				"api/pom.xml",
+				"spring-boot:run"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Reiniciar API con contraseña MySQL",
+			"type": "shell",
+			"command": "powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"$env:DB_PASSWORD='1234'; & 'api/mvnw.cmd' -f 'api/pom.xml' 'spring-boot:run'"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Limpiar y probar API de productos",
+			"type": "shell",
+			"command": "api/mvnw.cmd",
+			"args": [
+				"-f",
+				"api/pom.xml",
+				"clean",
+				"test"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Iniciar CRUD de productos",
+			"type": "shell",
+			"command": "powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"$env:DB_PASSWORD='1234'; & 'api/mvnw.cmd' -f 'api/pom.xml' 'spring-boot:run'"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Probar redirección y API JSON",
+			"type": "shell",
+			"command": "api/mvnw.cmd",
+			"args": [
+				"-f",
+				"api/pom.xml",
+				"-Dtest=ProductoControllerTest",
+				"test"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Reiniciar panel CRUD",
+			"type": "shell",
+			"command": "powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"$env:DB_PASSWORD='1234'; & 'api/mvnw.cmd' -f 'api/pom.xml' 'spring-boot:run'"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		}
+	]
+}

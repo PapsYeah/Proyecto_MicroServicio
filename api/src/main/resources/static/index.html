@@ -1,0 +1,313 @@
+<!-- Panel visual que Spring Boot sirve en / y al navegar a /api/productos desde un navegador. -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <!-- Metadatos de idioma, codificación y diseño adaptable a pantallas pequeñas. -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Gestión de Productos | Microservicio REST</title>
+    <!-- Estilos locales y tipografía opcional servida desde Google Fonts. -->
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Cabecera: nombre del panel, estado de conexión y URL configurable del backend. -->
+        <header class="navbar">
+            <div class="nav-brand">
+                <div class="brand-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                    </svg>
+                </div>
+                <div>
+                    <h1>Microservicio de Productos</h1>
+                    <span class="subtitle">Controlador REST: <code>/api/productos</code></span>
+                </div>
+            </div>
+
+            <div class="nav-controls">
+                <!-- Indicador de Estado de Conexión -->
+                <div class="api-status-badge" id="apiStatusBadge">
+                    <span class="status-dot"></span>
+                    <span id="apiStatusText">Comprobando API...</span>
+                </div>
+
+                <!-- Configuración de URL Base de la API -->
+                <div class="endpoint-config">
+                    <label for="apiUrlInput">API URL:</label>
+                    <input type="text" id="apiUrlInput" value="http://localhost:8081/api/productos" placeholder="URL Base de la API">
+                    <button id="btnUpdateApiUrl" title="Actualizar URL" class="btn btn-secondary btn-sm">Guardar</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Contenido: resumen, filtros, tabla, paginación e inspector de respuestas. -->
+        <main class="main-content">
+            <!-- Métricas / Tarjetas de Resumen -->
+            <section class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-icon blue">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                        </svg>
+                    </div>
+                    <div class="metric-info">
+                        <span class="metric-label">Total en Catálogo</span>
+                        <h2 class="metric-value" id="statTotalElements">--</h2>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon purple">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                    </div>
+                    <div class="metric-info">
+                        <span class="metric-label">Página Actual</span>
+                        <h2 class="metric-value" id="statCurrentPage">--</h2>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon amber">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polygon points="12 6 12 12 16 14"></polygon>
+                        </svg>
+                    </div>
+                    <div class="metric-info">
+                        <span class="metric-label">Total de Páginas</span>
+                        <h2 class="metric-value" id="statTotalPages">--</h2>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon emerald">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    <div class="metric-info">
+                        <span class="metric-label">Registros en Vista</span>
+                        <h2 class="metric-value" id="statDisplayedElements">--</h2>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Barra de Acciones y Herramientas -->
+            <section class="toolbar-card">
+                <div class="toolbar-left">
+                    <!-- Selector de Tamaño de Página -->
+                    <div class="control-group">
+                        <label for="pageSizeSelect">Mostrar:</label>
+                        <select id="pageSizeSelect" class="form-select">
+                            <option value="5">5 registros</option>
+                            <option value="10" selected>10 registros</option>
+                            <option value="20">20 registros</option>
+                            <option value="50">50 registros</option>
+                        </select>
+                    </div>
+
+                    <!-- Buscador en tiempo real sobre la vista -->
+                    <div class="search-box">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" id="searchInput" placeholder="Filtrar por nombre o descripción...">
+                    </div>
+                </div>
+
+                <div class="toolbar-right">
+                    <button id="btnCreateProduct" class="btn btn-primary">
+                        <span>＋</span>
+                        <span>Nuevo producto</span>
+                    </button>
+
+                    <!-- Botón de Recargar -->
+                    <button id="btnRefresh" class="btn btn-secondary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin-icon">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <polyline points="1 20 1 14 7 14"></polyline>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                        </svg>
+                        <span>Recargar</span>
+                    </button>
+
+                    <!-- Acceso de prueba rápida para eliminación directa por ID -->
+                    <div class="quick-delete-group">
+                        <input type="number" id="quickDeleteIdInput" placeholder="ID a borrar" min="1">
+                        <button id="btnQuickDelete" class="btn btn-danger-outline" title="Probar DELETE /api/productos/{id}">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                            <span>Eliminar ID</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- La tabla y sus filas se llenan desde app.js usando la respuesta paginada de la API. -->
+            <section class="table-container">
+                <div class="table-wrapper">
+                    <table class="data-table" id="productsTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 80px;">ID</th>
+                                <th>Nombre del Producto</th>
+                                <th>Descripción</th>
+                                <th style="width: 130px;">Precio</th>
+                                <th style="width: 110px;">Stock</th>
+                                <th style="width: 110px;">Estado</th>
+                                <th style="width: 190px; text-align: center;">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody">
+                            <!-- Filas generadas dinámicamente mediante JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Estado de Carga -->
+                <div class="loading-state" id="loadingState" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Consultando productos al servidor...</p>
+                </div>
+
+                <!-- Estado Vacío -->
+                <div class="empty-state" id="emptyState" style="display: none;">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="8" y1="12" x2="16" y2="12"></line>
+                    </svg>
+                    <h3>No se encontraron productos</h3>
+                    <p>No hay registros disponibles para la página actual o los filtros aplicados.</p>
+                </div>
+
+                <!-- Controles de Paginación -->
+                <footer class="pagination-footer" id="paginationFooter">
+                    <div class="pagination-info" id="paginationInfo">
+                        Mostrando 0 a 0 de 0 productos
+                    </div>
+                    <div class="pagination-controls" id="paginationButtons">
+                        <!-- Botones de página inyectados por app.js -->
+                    </div>
+                </footer>
+            </section>
+
+            <!-- Visor / Inspector de Respuestas de la API (Colapsable) -->
+            <section class="inspector-card">
+                <div class="inspector-header" id="inspectorHeader">
+                    <div class="inspector-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="4 17 10 11 4 5"></polyline>
+                            <line x1="12" y1="19" x2="20" y2="19"></line>
+                        </svg>
+                        <span>Consola del Controlador REST (Última Respuesta HTTP)</span>
+                    </div>
+                    <div class="inspector-meta">
+                        <span id="responseStatusBadge" class="badge badge-neutral">Status: --</span>
+                        <span id="responseTime" class="text-muted">Hora: --</span>
+                        <button id="btnToggleInspector" class="btn-icon" title="Expandir/Colapsar">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="inspector-body" id="inspectorBody">
+                    <pre><code id="jsonResponseDisplay">// Esperando peticiones hacia el controlador...</code></pre>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- El mismo formulario sirve para POST (alta) y PUT (edición); HTML valida campos básicos. -->
+    <div class="modal-overlay" id="productModal" style="display: none;">
+        <form class="modal-card product-form" id="productForm">
+            <div class="modal-header">
+                <h3 id="productModalTitle">Nuevo producto</h3>
+            </div>
+            <div class="modal-body product-form-fields">
+                <!-- El nombre es obligatorio y se limita a la longitud aceptada por el modelo. -->
+                <label for="productName">Nombre</label>
+                <input id="productName" name="nombre" type="text" maxlength="150" required>
+
+                <label for="productDescription">Descripción</label>
+                <textarea id="productDescription" name="descripcion" maxlength="255" rows="3"></textarea>
+
+                <!-- El precio admite decimales; el stock solo acepta unidades enteras no negativas. -->
+                <div class="product-form-row">
+                    <div>
+                        <label for="productPrice">Precio</label>
+                        <input id="productPrice" name="precio" type="number" min="0" step="0.01" required>
+                    </div>
+                    <div>
+                        <label for="productQuantity">Stock</label>
+                        <input id="productQuantity" name="cantidad" type="number" min="0" step="1" required>
+                    </div>
+                </div>
+
+                <!-- El checkbox determina si el producto queda activo en el catálogo. -->
+                <label class="product-state-label" for="productState">
+                    <input id="productState" name="estado" type="checkbox" checked>
+                    Producto activo
+                </label>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="btnCancelProduct">Cancelar</button>
+                <button type="submit" class="btn btn-primary" id="btnSaveProduct">Guardar producto</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal destructivo: muestra la fila elegida y exige confirmación antes de enviar DELETE. -->
+    <div class="modal-overlay" id="deleteModal" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-icon-danger">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                </div>
+                <h3>¿Confirmar Eliminación?</h3>
+            </div>
+            <div class="modal-body">
+                <p>Estás a punto de eliminar el siguiente producto de la base de datos:</p>
+                <div class="product-delete-preview" id="deleteProductPreview">
+                    <strong id="deleteProductName">Nombre Producto</strong>
+                    <div class="preview-details">
+                        <span>ID: <code id="deleteProductId">#</code></span>
+                        <span>Precio: <span id="deleteProductPrice">$0.00</span></span>
+                    </div>
+                </div>
+                <p class="warning-text">Esta acción enviará una petición <code>DELETE /api/productos/{id}</code> y no se puede deshacer.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="btnCancelDelete">Cancelar</button>
+                <button type="button" class="btn btn-danger" id="btnConfirmDelete">Eliminar Producto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- app.js inserta aquí mensajes breves de éxito, validación o error de red. -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Lógica del panel: consulta la API y enlaza formularios, botones y modales. -->
+    <script src="js/app.js"></script>
+</body>
+</html>
